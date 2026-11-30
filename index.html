@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Clima Ensenada</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #fff; color: #000; max-width: 560px; margin: 0 auto; padding: 24px 20px 40px; }
+  h1 { font-size: 15px; font-weight: 600; color: #666; letter-spacing: .04em; }
+  .hoy-fila { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+  .icono-grande { width: 84px; height: 84px; flex: none; color: #000; }
+  .icono-grande svg { width: 84px; height: 84px; }
+  .hoy-temp { font-size: 84px; font-weight: 200; line-height: 1; }
+  .hoy-desc { font-size: 20px; margin-top: 4px; }
+  .hoy-sub { font-size: 15px; color: #666; margin-top: 6px; }
+  .respaldo { background: #eee; border: 1px solid #000; border-radius: 12px; padding: 10px 14px; margin-top: 16px; font-size: 13px; display: none; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+  .card { border: 1px solid #000; border-radius: 12px; padding: 14px; }
+  .card .etiqueta { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .05em; }
+  .card .valor { font-size: 24px; font-weight: 600; margin-top: 4px; }
+  .card .nota { font-size: 13px; color: #666; margin-top: 2px; }
+  h2 { font-size: 17px; margin: 28px 0 10px; }
+  .widget { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .w-card { border: 1px solid #000; border-radius: 12px; padding: 14px; }
+  .w-temp-row { display: flex; align-items: center; gap: 10px; }
+  .w-temp-row .icono { width: 34px; height: 34px; flex: none; }
+  .w-temp-row .icono svg { width: 34px; height: 34px; }
+  .w-temp { font-size: 28px; font-weight: 600; }
+  .w-nombre { font-weight: 700; font-size: 15px; }
+  .w-detalle { font-size: 13px; color: #666; margin-top: 4px; line-height: 1.5; }
+  .dia { display: flex; justify-content: space-between; align-items: center; padding: 12px 2px; border-bottom: 1px solid #ddd; }
+  .dia .icono { width: 28px; height: 28px; flex: none; margin-right: 10px; }
+  .dia .icono svg { width: 28px; height: 28px; }
+  .dia .izq { display: flex; align-items: center; flex: 1; min-width: 0; }
+  .dia .nombre { width: 92px; font-weight: 600; flex: none; }
+  .dia .cond { flex: 1; color: #666; font-size: 14px; }
+  .dia .temps { text-align: right; font-size: 15px; flex: none; }
+  .dia .lluvia { font-size: 13px; color: #666; text-align: right; }
+  .acuerdo { font-size: 13px; margin-top: 2px; font-weight: 700; }
+  .acuerdo.no { text-decoration: underline; }
+  .modelos { font-size: 12px; color: #888; margin-top: 2px; }
+  .hora { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #000; border-radius: 20px; padding: 8px 12px; margin: 0 6px 6px 0; font-size: 14px; }
+  .hora .icono { width: 18px; height: 18px; flex: none; }
+  .hora .icono svg { width: 18px; height: 18px; }
+  .hora b { font-weight: 700; }
+  .fotos { background: #000; color: #fff; border-radius: 12px; padding: 14px; margin-top: 8px; font-size: 15px; line-height: 1.5; }
+  .fuente { font-size: 12px; color: #999; margin-top: 28px; line-height: 1.5; }
+  .error { background: #eee; border: 1px solid #000; border-radius: 12px; padding: 14px; margin-top: 16px; font-size: 14px; display: none; }
+  #modo { float: right; border: 1px solid #000; background: #fff; color: #000; border-radius: 20px; padding: 6px 12px; font-size: 14px; cursor: pointer; }
+  body.oscuro { background: #000; color: #fff; }
+  body.oscuro h1, body.oscuro .hoy-sub, body.oscuro .dia .cond, body.oscuro .dia .lluvia, body.oscuro .card .nota, body.oscuro .fuente, body.oscuro .w-detalle { color: #aaa; }
+  body.oscuro .card, body.oscuro .hora, body.oscuro .w-card { border-color: #fff; background: #1c1c1c; }
+  body.oscuro .dia { border-color: #333; }
+  body.oscuro .fotos { background: #fff; color: #000; }
+  body.oscuro #modo { background: #1c1c1c; color: #fff; border-color: #fff; }
+  body.oscuro .icono-grande, body.oscuro .dia .icono, body.oscuro .hora .icono, body.oscuro .w-temp-row .icono { color: #fff; }
+  body.oscuro .respaldo, body.oscuro .error { background: #1c1c1c; border-color: #fff; color: #fff; }
+  body.oscuro .modelos { color: #888; }
+  @media (prefers-color-scheme: dark) {
+    body:not(.claro) { background: #000; color: #fff; }
+    body:not(.claro) h1, body:not(.claro) .hoy-sub, body:not(.claro) .dia .cond, body:not(.claro) .dia .lluvia, body:not(.claro) .card .nota, body:not(.claro) .fuente, body:not(.claro) .w-detalle { color: #aaa; }
+    body:not(.claro) .card, body:not(.claro) .hora, body:not(.claro) .w-card { border-color: #fff; background: #1c1c1c; }
+    body:not(.claro) .dia { border-color: #333; }
+    body:not(.claro) .fotos { background: #fff; color: #000; }
+    body:not(.claro) #modo { background: #1c1c1c; color: #fff; border-color: #fff; }
+    body:not(.claro) .icono-grande, body:not(.claro) .dia .icono, body:not(.claro) .hora .icono, body:not(.claro) .w-temp-row .icono { color: #fff; }
+    body:not(.claro) .respaldo, body:not(.claro) .error { background: #1c1c1c; border-color: #fff; color: #fff; }
+  }
+</style>
+</head>
+<body>
+<button id="modo" type="button">Fondo negro</button>
+<h1>ENSENADA · <span id="fecha">hoy</span></h1>
+<div class="respaldo" id="respaldo">Pronóstico guardado del domingo 30 nov 2026, 15:15. Se actualiza solo cuando hay internet.</div>
+<div class="hoy-fila">
+  <div class="icono-grande" id="icono-grande"></div>
+  <div>
+    <div class="hoy-temp"><span id="temp">—</span>°</div>
+    <div class="hoy-desc" id="condicion">Cargando el clima…</div>
+    <div class="hoy-sub" id="resumen">—</div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card"><div class="etiqueta">Sensación</div><div class="valor" id="sensacion">—</div></div>
+  <div class="card"><div class="etiqueta">Viento</div><div class="valor" id="viento">—</div><div class="nota" id="viento-dir">—</div><div class="nota" id="rafagas">Ráfagas —</div></div>
+  <div class="card"><div class="etiqueta">Humedad</div><div class="valor" id="humedad">—</div><div class="nota" id="niebla">—</div></div>
+  <div class="card"><div class="etiqueta">Oleaje</div><div class="valor" id="oleaje">—</div><div class="nota">mar frente a Ensenada</div></div>
+  <div class="card"><div class="etiqueta">Prob. lluvia hoy</div><div class="valor" id="lluvia-hoy">—</div><div class="nota" id="lluvia-mm">— mm hoy</div></div>
+  <div class="card"><div class="etiqueta">UV máx. hoy</div><div class="valor" id="uv">—</div></div>
+  <div class="card"><div class="etiqueta">Lluvia hoy</div><div class="valor" id="lluvia-mm-valor">—</div><div class="nota">milímetros en el día</div></div>
+  <div class="card"><div class="etiqueta">Ráfagas máx. hoy</div><div class="valor" id="rafagas-max">—</div><div class="nota">viento en ráfagas</div></div>
+</div>
+
+<h2>Hoy y mañana</h2>
+<div class="widget" id="widget"></div>
+
+<h2>¿Mejor hora para fotos hoy?</h2>
+<div class="fotos" id="fotos">Buscando la hora con menos nubes…</div>
+
+<h2>Próximos 7 días</h2>
+<div id="dias"></div>
+
+<h2>Por hora · hoy</h2>
+<div id="horas"></div>
+
+<div class="error" id="error">Sin conexión. Se muestra el pronóstico guardado; revisa tu internet y vuelve a abrir la página.</div>
+
+<p class="fuente">Sin anuncios, sin cuenta y sin rastreo. Datos: Open-Meteo, con 6 modelos: ECMWF IFS 9 km (Europa), GFS (EE. UU.), ICON (Alemania), GEM (Canadá), Météo-France (Francia) y UKMO (Reino Unido). Cuando los modelos no coinciden, el pronóstico es incierto y aquí se dice tal cual. No sustituye las alertas oficiales en clima extremo.</p>
+
+<script>
+(function(){
+  var b = document.getElementById("modo");
+  function aplicar(oscuro){
+    document.body.classList.toggle("oscuro", oscuro);
+    document.body.classList.toggle("claro", !oscuro);
+    b.textContent = oscuro ? "Fondo blanco" : "Fondo negro";
+    try { localStorage.setItem("clima-modo", oscuro ? "oscuro" : "claro"); } catch(e){}
+  }
+  var guardado = null;
+  try { guardado = localStorage.getItem("clima-modo"); } catch(e){}
+  var inicio = guardado ? guardado === "oscuro" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  aplicar(inicio);
+  b.addEventListener("click", function(){ aplicar(!document.body.classList.contains("oscuro")); });
+})();
+const LAT = 31.866, LON = -116.596, TZ = "America/Tijuana";
+const CODIGO = {0:"Despejado",1:"Casi despejado",2:"Parcialmente nublado",3:"Nublado",45:"Niebla",48:"Niebla con escarcha",51:"Llovizna ligera",53:"Llovizna",55:"Llovizna fuerte",56:"Llovizna helada",57:"Llovizna helada",61:"Lluvia ligera",63:"Lluvia",65:"Lluvia fuerte",66:"Lluvia helada",67:"Lluvia helada",71:"Nieve ligera",73:"Nieve",75:"Nieve fuerte",77:"Granizo fino",80:"Chubascos ligeros",81:"Chubascos",82:"Chubascos fuertes",85:"Chubascos de nieve",86:"Chubascos de nieve",95:"Tormenta",96:"Tormenta con granizo",99:"Tormenta con granizo"};
+const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const DIR = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
+
+function textoCodigo(c){ return CODIGO[c] || "—"; }
+function fechaCorta(iso){ const d = new Date(iso + "T12:00:00"); return DIAS[d.getDay()] + " " + d.getDate() + " " + MESES[d.getMonth()]; }
+
+// Ilustraciones de línea en blanco y negro, por código WMO. Trazo = color del texto.
+function icono(c, size){
+  var s = size || 28;
+  var nube = '<path d="M18 44h30a9 9 0 0 0 2-17.6A13 13 0 0 0 24 18a11 11 0 0 0-10 15.5A8 8 0 0 0 18 44z"/>';
+  var sol = '<circle cx="32" cy="32" r="11"/><line x1="32" y1="10" x2="32" y2="16"/><line x1="32" y1="48" x2="32" y2="54"/><line x1="10" y1="32" x2="16" y2="32"/><line x1="48" y1="32" x2="54" y2="32"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="44" y1="44" x2="48" y2="48"/><line x1="48" y1="16" x2="44" y2="20"/><line x1="20" y1="44" x2="16" y2="48"/>';
+  var solChico = '<circle cx="22" cy="22" r="7"/><line x1="22" y1="8" x2="22" y2="12"/><line x1="22" y1="32" x2="22" y2="34"/><line x1="8" y1="22" x2="12" y2="22"/><line x1="32" y1="22" x2="36" y2="22"/><line x1="12" y1="12" x2="15" y2="15"/><line x1="32" y1="12" x2="29" y2="15"/>';
+  var gotas = '<line x1="24" y1="50" x2="22" y2="57"/><line x1="32" y1="50" x2="30" y2="57"/><line x1="40" y1="50" x2="38" y2="57"/>';
+  var gotasFuertes = gotas + '<line x1="28" y1="50" x2="26" y2="57"/><line x1="36" y1="50" x2="34" y2="57"/>';
+  var puntos = '<circle cx="25" cy="53" r="1.6" fill="currentColor" stroke="none"/><circle cx="32" cy="57" r="1.6" fill="currentColor" stroke="none"/><circle cx="39" cy="53" r="1.6" fill="currentColor" stroke="none"/>';
+  var copos = '<line x1="24" y1="50" x2="28" y2="58"/><line x1="28" y1="50" x2="24" y2="58"/><line x1="32" y1="50" x2="36" y2="58"/><line x1="36" y1="50" x2="32" y2="58"/><line x1="40" y1="50" x2="44" y2="58"/><line x1="44" y1="50" x2="40" y2="58"/>';
+  var niebla = '<line x1="20" y1="52" x2="44" y2="52"/><line x1="24" y1="57" x2="48" y2="57"/><line x1="20" y1="61" x2="44" y2="61"/>';
+  var rayo = '<polygon points="35,46 26,58 32,58 28,66 41,54 34,54 39,46" fill="currentColor" stroke="none"/>';
+  var inner = "";
+  if(c === 0) inner = sol;
+  else if(c === 1) inner = solChico + nube;
+  else if(c === 2) inner = solChico + nube;
+  else if(c === 3) inner = nube;
+  else if(c === 45 || c === 48) inner = nube + niebla;
+  else if(c >= 51 && c <= 57) inner = nube + puntos;
+  else if(c === 61 || c === 63 || c === 66 || c === 67 || c === 80) inner = nube + gotas;
+  else if(c === 65 || c === 81 || c === 82) inner = nube + gotasFuertes;
+  else if(c === 71 || c === 73 || c === 75 || c === 77 || c === 85 || c === 86) inner = nube + copos;
+  else if(c === 95 || c === 96 || c === 99) inner = nube + rayo;
+  else inner = nube;
+  return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+}
+
+// Respaldo real de Open-Meteo, domingo 30 nov 2026, 15:15 (Tijuana). Se pinta al abrir y se reemplaza con el dato en vivo.
+const SNAPSHOT = {
+  current: { temperature_2m: 20.0, relative_humidity_2m: 73, apparent_temperature: 20.5, precipitation: 0, weather_code: 3, cloud_cover: 100, wind_speed_10m: 8.5, wind_direction_10m: 275, wind_gusts_10m: 25.6 },
+  hourly: { time: ["2026-11-30T16:00","2026-11-30T17:00","2026-11-30T18:00","2026-11-30T19:00","2026-11-30T20:00","2026-11-30T21:00","2026-11-30T22:00","2026-11-30T23:00"], temperature_2m: [19.7,19.0,18.4,18.0,17.8,17.1,17.2,16.8], precipitation: [0,0,0,0,0,0,0,0], precipitation_probability: [0,0,0,0,0,0,1,2], weather_code: [3,3,3,3,3,3,3,3], cloud_cover: [100,100,100,100,99,98,97,97], wind_gusts_10m: [23.0,15.8,11.5,4.0,8.3,8.6,10.8,13.7] },
+  daily: { time: ["2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06"], temperature_2m_max: [20.9,20.8,18.3,18.6,18.6,18.9,18.9], temperature_2m_min: [13.1,12.2,13.4,14.3,13.2,10.2,8.8], precipitation_sum: [0.10,38.80,11.00,3.20,0.90,0.00,0.00], precipitation_probability_max: [3,100,100,73,37,20,24], wind_gusts_10m_max: [34.9,87.1,53.6,37.1,45.0,27.0,24.5], weather_code: [3,95,81,53,51,0,0] },
+  wave: 1.08, uv: 4, fecha: "domingo 30 nov 2026, 15:15"
+};
+
+const estado = { d: null, m: null, mar: null, uv: null, enVivo: false };
+
+function render(){
+  var d = estado.d;
+  if(!d) return;
+  var ahora = new Date();
+  document.getElementById("fecha").textContent = fechaCorta(d.daily.time[0]);
+  document.getElementById("icono-grande").innerHTML = icono(d.current.weather_code, 84);
+  document.getElementById("temp").textContent = Math.round(d.current.temperature_2m);
+  document.getElementById("condicion").textContent = textoCodigo(d.current.weather_code);
+  document.getElementById("resumen").textContent =
+    "Máx. " + Math.round(d.daily.temperature_2m_max[0]) + "° · Mín. " + Math.round(d.daily.temperature_2m_min[0]) + "° · "
+    + "Nubes " + d.current.cloud_cover + "%";
+  document.getElementById("sensacion").textContent = Math.round(d.current.apparent_temperature) + "°";
+  document.getElementById("viento").textContent = Math.round(d.current.wind_speed_10m) + " km/h";
+  document.getElementById("viento-dir").textContent = "del " + DIR[Math.round(d.current.wind_direction_10m / 22.5) % 16];
+  document.getElementById("rafagas").textContent = "Ráfagas " + Math.round(d.current.wind_gusts_10m ?? 0) + " km/h";
+  document.getElementById("humedad").textContent = d.current.relative_humidity_2m + "%";
+  document.getElementById("niebla").textContent =
+    (d.current.relative_humidity_2m >= 85 ? "Humedad alta: puede haber neblina" : "Sin señal de neblina");
+  document.getElementById("lluvia-hoy").textContent = (d.daily.precipitation_probability_max[0] ?? 0) + "%";
+  document.getElementById("lluvia-mm").textContent = (d.daily.precipitation_sum[0] ?? 0).toFixed(1) + " mm hoy";
+  document.getElementById("lluvia-mm-valor").textContent = (d.daily.precipitation_sum[0] ?? 0).toFixed(1) + " mm";
+  document.getElementById("rafagas-max").textContent = Math.round(d.daily.wind_gusts_10m_max[0] ?? 0) + " km/h";
+  document.getElementById("uv").textContent = estado.uv == null ? "—" : Math.round(estado.uv);
+  if(estado.mar && estado.mar.hourly && estado.mar.hourly.wave_height){
+    var idx = estado.mar.hourly.time.findIndex(function(t){ return new Date(t) >= ahora; });
+    var h = estado.mar.hourly.wave_height[idx >= 0 ? idx : 0];
+    document.getElementById("oleaje").textContent = (h == null ? "—" : h.toFixed(1) + " m");
+  } else if(estado.d === SNAPSHOT || !estado.enVivo){
+    document.getElementById("oleaje").textContent = "1.1 m";
+  } else {
+    document.getElementById("oleaje").textContent = "—";
+  }
+  document.getElementById("respaldo").style.display = estado.enVivo ? "none" : "block";
+  document.getElementById("error").style.display = "none";
+
+  // Hoy y mañana (vista widget)
+  var w = "";
+  [0,1].forEach(function(i){
+    if(!d.daily.time[i]) return;
+    var cod = d.daily.weather_code ? d.daily.weather_code[i] : d.current.weather_code;
+    w += '<div class="w-card"><div class="w-nombre">' + (i === 0 ? "Hoy" : "Mañana") + '</div>'
+      + '<div class="w-temp-row"><span class="icono">' + icono(cod, 34) + '</span><span class="w-temp">' + Math.round(d.daily.temperature_2m_max[i]) + '°</span></div>'
+      + '<div class="w-detalle">' + textoCodigo(cod) + '<br>Mín. ' + Math.round(d.daily.temperature_2m_min[i]) + '° · lluvia ' + (d.daily.precipitation_probability_max[i] ?? 0) + '% · ' + (d.daily.precipitation_sum[i] ?? 0).toFixed(1) + ' mm<br>Ráfagas ' + Math.round(d.daily.wind_gusts_10m_max[i] ?? 0) + ' km/h</div></div>';
+  });
+  document.getElementById("widget").innerHTML = w;
+
+  // Mejor hora para fotos: menos nubes entre 8:00 y 17:00 de hoy
+  var horasHoy = [];
+  d.hourly.time.forEach(function(t, i){
+    var dt = new Date(t);
+    if(dt.toDateString() === ahora.toDateString() && dt.getHours() >= 8 && dt.getHours() <= 17 && dt >= ahora){
+      horasHoy.push({ h: dt.getHours(), temp: Math.round(d.hourly.temperature_2m[i]),
+        nubes: d.hourly.cloud_cover[i], lluvia: d.hourly.precipitation_probability[i] ?? 0 });
+    }
+  });
+  horasHoy.sort(function(a,b){ return (a.nubes + a.lluvia) - (b.nubes + b.lluvia); });
+  var mejor = horasHoy[0];
+  document.getElementById("fotos").textContent = mejor
+    ? "La mejor luz hoy es alrededor de las " + mejor.h + ":00 — " + mejor.nubes + "% de nubes, " + mejor.temp + "°, lluvia " + mejor.lluvia + "%. "
+      + "Mañana: máx. " + Math.round(d.daily.temperature_2m_max[1]) + "°, mín. " + Math.round(d.daily.temperature_2m_min[1]) + "°, lluvia " + (d.daily.precipitation_probability_max[1] ?? 0) + "% (" + (d.daily.precipitation_sum[1] ?? 0).toFixed(1) + " mm)."
+    : "Ya pasó la luz del día. Mañana: máx. " + Math.round(d.daily.temperature_2m_max[1]) + "°, mín. " + Math.round(d.daily.temperature_2m_min[1]) + "°, lluvia " + (d.daily.precipitation_probability_max[1] ?? 0) + "% (" + (d.daily.precipitation_sum[1] ?? 0).toFixed(1) + " mm). "
+      + "En la mañana hará frío: " + Math.round(d.daily.temperature_2m_min[1]) + "°.";
+
+  // 7 días con comparación de modelos: ECMWF 9 km + 5 más. AIFS no se usa: en vivo devolvió nulos.
+  var m = estado.m;
+  var modelos = m ? [
+    { nombre: "Europa 9km", max: m.daily.temperature_2m_max_ecmwf_ifs, min: m.daily.temperature_2m_min_ecmwf_ifs, ll: m.daily.precipitation_probability_max_ecmwf_ifs },
+    { nombre: "EE. UU.", max: m.daily.temperature_2m_max_ncep_gfs_seamless, min: m.daily.temperature_2m_min_ncep_gfs_seamless, ll: m.daily.precipitation_probability_max_ncep_gfs_seamless },
+    { nombre: "Alemania", max: m.daily.temperature_2m_max_dwd_icon_seamless, min: m.daily.temperature_2m_min_dwd_icon_seamless, ll: m.daily.precipitation_probability_max_dwd_icon_seamless },
+    { nombre: "Canadá", max: m.daily.temperature_2m_max_gem_seamless, min: m.daily.temperature_2m_min_gem_seamless, ll: m.daily.precipitation_probability_max_gem_seamless },
+    { nombre: "Francia", max: m.daily.temperature_2m_max_meteofrance_seamless, min: m.daily.temperature_2m_min_meteofrance_seamless, ll: m.daily.precipitation_probability_max_meteofrance_seamless },
+    { nombre: "Reino Unido", max: m.daily.temperature_2m_max_ukmo_seamless, min: m.daily.temperature_2m_min_ukmo_seamless, ll: m.daily.precipitation_probability_max_ukmo_seamless }
+  ] : [];
+  var html = "";
+  d.daily.time.forEach(function(t, i){
+    var cod = d.daily.weather_code ? d.daily.weather_code[i] : d.current.weather_code;
+    var vals = modelos.map(function(mo){ return { max: (mo.max && mo.max[i] != null) ? Math.round(mo.max[i]) : null, min: (mo.min && mo.min[i] != null) ? Math.round(mo.min[i]) : null, ll: (mo.ll && mo.ll[i] != null) ? mo.ll[i] : null }; }).filter(function(v){ return v.max !== null; });
+    var maxs = vals.map(function(v){ return v.max; }), lls = vals.map(function(v){ return v.ll; }).filter(function(v){ return v !== null; });
+    var coinciden = vals.length >= 2 && (Math.max.apply(null, maxs) - Math.min.apply(null, maxs) <= 2) && (lls.length < 2 || (Math.max.apply(null, lls) - Math.min.apply(null, lls) <= 30));
+    var detalle = vals.length ? modelos.map(function(mo, j){ return mo.nombre + " " + (vals[j] ? vals[j].max + "°/" + (vals[j].ll === null ? "—" : vals[j].ll + "%") : "—"); }).join(" · ") : "";
+    html += '<div class="dia"><div class="izq"><span class="icono">' + icono(cod, 28) + '</span><div><div class="nombre">' + (i === 0 ? "Hoy" : fechaCorta(t)) + '</div>'
+      + (vals.length ? '<div class="acuerdo ' + (coinciden ? "ok" : "no") + '">' + (coinciden ? "✓ Los modelos coinciden" : "⚠ Los modelos no coinciden: puede llover o no") + '</div>' : '<div class="acuerdo">Comparación no disponible ahora</div>')
+      + (detalle ? '<div class="modelos">' + detalle + '</div>' : "")
+      + '</div></div><div><div class="temps">' + Math.round(d.daily.temperature_2m_max[i]) + "° / " + Math.round(d.daily.temperature_2m_min[i]) + '°</div>'
+      + '<div class="lluvia">lluvia ' + (d.daily.precipitation_probability_max[i] ?? 0) + "% · " + (d.daily.precipitation_sum[i] ?? 0).toFixed(1) + " mm</div></div></div>";
+  });
+  document.getElementById("dias").innerHTML = html;
+
+  // Por hora hoy
+  var hh = "";
+  d.hourly.time.forEach(function(t, i){
+    var dt = new Date(t);
+    if(dt.toDateString() === ahora.toDateString() && dt >= ahora){
+      hh += '<span class="hora"><span class="icono">' + icono(d.hourly.weather_code[i], 18) + '</span><b>' + dt.getHours() + ":00</b> · " + Math.round(d.hourly.temperature_2m[i]) + "° · " + textoCodigo(d.hourly.weather_code[i]) + " · lluvia " + (d.hourly.precipitation_probability[i] ?? 0) + "% · " + (d.hourly.precipitation[i] ?? 0).toFixed(1) + " mm</span>";
+    }
+  });
+  document.getElementById("horas").innerHTML = hh || "Ya no quedan horas de hoy.";
+}
+
+function fetchJSON(url, ms){
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, ms || 12000);
+  return fetch(url, { signal: ctrl.signal }).then(function(r){ clearTimeout(timer); if(!r.ok) throw new Error("http " + r.status); return r.json(); }).catch(function(e){ clearTimeout(timer); throw e; });
+}
+
+function cargar(){
+  // Primero pinta el respaldo guardado, para que nunca quede en blanco.
+  estado.d = SNAPSHOT;
+  estado.uv = SNAPSHOT.uv;
+  render();
+  var base = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON + "&timezone=" + encodeURIComponent(TZ);
+  var url1 = base + "&models=ecmwf_ifs&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m"
+    + "&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,cloud_cover,wind_gusts_10m"
+    + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,sunrise,sunset"
+    + "&forecast_days=7";
+  var url2 = base + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+    + "&models=ecmwf_ifs,ncep_gfs_seamless,dwd_icon_seamless,gem_seamless,meteofrance_seamless,ukmo_seamless&forecast_days=7";
+  var urlUV = base + "&daily=uv_index_max&forecast_days=1";
+  var urlMar = "https://marine-api.open-meteo.com/v1/marine?latitude=" + LAT + "&longitude=" + LON
+    + "&hourly=wave_height&forecast_days=2&timezone=" + encodeURIComponent(TZ);
+  // Llamadas independientes: si una falla, las demás igual pintan.
+  fetchJSON(url1).then(function(d){ estado.d = d; estado.enVivo = true; render(); }).catch(function(){ document.getElementById("error").style.display = "block"; });
+  fetchJSON(url2).then(function(m){ estado.m = m; render(); }).catch(function(){});
+  fetchJSON(urlMar).then(function(mar){ estado.mar = mar; render(); }).catch(function(){});
+  fetchJSON(urlUV).then(function(u){ if(u.daily && u.daily.uv_index_max) estado.uv = u.daily.uv_index_max[0]; render(); }).catch(function(){});
+}
+cargar();
+</script>
+</body>
+</html>
